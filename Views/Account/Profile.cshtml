@@ -1,0 +1,105 @@
+@model OtoparkYonetim.Models.Musteri
+
+@{
+    ViewData["Title"] = "Profilim";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-primary py-4 text-white text-center">
+                    <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3 shadow" style="width: 80px; height: 80px;">
+                        <i class="bi bi-person-fill display-4"></i>
+                    </div>
+                    <h3 class="fw-bold mb-0">@Model.Ad @Model.Soyad</h3>
+                    <p class="mb-0 opacity-75">@Model.UserRole Hesabı</p>
+                </div>
+                <div class="card-body p-5">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success border-0 rounded-pill mb-4 px-4">
+                            <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+                        </div>
+                    }
+
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted text-uppercase">E-posta Adresi</label>
+                            <p class="fw-bold fs-5">@Model.Eposta</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted text-uppercase">@(Model.UserRole == "Owner" ? "Kullanıcı Kodu" : "Araç Plakası")</label>
+                            <p class="fw-bold fs-5">@(Model.UserRole == "Owner" ? Model.UserIdx : Model.Plaka)</p>
+                        </div>
+                    </div>
+
+                    <hr class="my-5">
+
+                    <h5 class="fw-bold mb-4"><i class="bi bi-shield-lock me-2 text-primary"></i>Şifre Değiştir</h5>
+                    <form asp-action="ChangePassword" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Mevcut Şifre</label>
+                                <input name="CurrentPassword" type="password" class="form-control rounded-pill px-4" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Yeni Şifre</label>
+                                <input name="NewPassword" type="password" class="form-control rounded-pill px-4" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Tekrar Yeni Şifre</label>
+                                <input name="ConfirmPassword" type="password" class="form-control rounded-pill px-4" required />
+                            </div>
+                        </div>
+                        <div class="text-end mt-4">
+                            <a asp-action="ForgotPassword" class="text-muted small me-3 text-decoration-none">Şifremi Unuttum</a>
+                            <button type="submit" class="btn btn-primary rounded-pill px-5 fw-bold shadow">Şifreyi Güncelle</button>
+                        </div>
+                    </form>
+
+                    @if (Model.UserRole != "Owner")
+                    {
+                        <hr class="my-5">
+                        
+                        <h5 class="fw-bold mb-4"><i class="bi bi-car-front me-2 text-primary"></i>Araçlarım</h5>
+                        
+                        <div class="list-group list-group-flush mb-4">
+                            @if (ViewBag.Vehicles != null)
+                            {
+                                foreach (var vehicle in (List<OtoparkYonetim.Models.MusteriArac>)ViewBag.Vehicles)
+                                {
+                                    <div class="list-group-item d-flex justify-content-between align-items-center border-0 bg-light rounded-4 mb-2 p-3">
+                                        <div>
+                                            <i class="bi bi-car-front me-3 text-primary"></i>
+                                            <span class="fw-bold fs-5">@vehicle.Plaka</span>
+                                        </div>
+                                        <form asp-controller="Dashboard" asp-action="DeleteVehicle" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@vehicle.Id" />
+                                            <button type="submit" class="btn btn-link text-danger p-0" onclick="return confirm('Bu aracı silmek istediğinize emin misiniz?')">
+                                                <i class="bi bi-trash fs-5"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                }
+                                
+                                if (((List<OtoparkYonetim.Models.MusteriArac>)ViewBag.Vehicles).Count == 0)
+                                {
+                                    <p class="text-muted small">Henüz eklenmiş bir aracınız yok.</p>
+                                }
+                            }
+                        </div>
+
+                        <form asp-controller="Dashboard" asp-action="AddVehicle" method="post" class="d-flex gap-2">
+                            @Html.AntiForgeryToken()
+                            <input type="text" name="plaka" class="form-control rounded-pill border-0 bg-light px-3" placeholder="Örn: 34ABC123" required />
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">Yeni Araç Ekle</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,50 @@
+@model OtoparkYonetim.Models.LoginViewModel
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card shadow-lg border-0" style="width: 400px; border-radius: 20px; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px);">
+        <div class="card-body p-5">
+            <h2 class="text-center mb-4 fw-bold text-primary">Giriş Yap</h2>
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                
+                <div class="mb-3">
+                    <label asp-for="Eposta" class="form-label">E-posta</label>
+                    <input asp-for="Eposta" class="form-control rounded-pill" placeholder="email@example.com" />
+                    <span asp-validation-for="Eposta" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Sifre" class="form-label">Şifre</label>
+                    <input asp-for="Sifre" class="form-control rounded-pill" placeholder="••••••••" />
+                    <span asp-validation-for="Sifre" class="text-danger small"></span>
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold shadow">Giriş Yap</button>
+                    <div class="text-center mt-2">
+                        <a asp-action="ForgotPassword" class="text-muted small text-decoration-none">Şifremi Unuttum</a>
+                    </div>
+                </div>
+            </form>
+            
+            <div class="mt-4 text-center">
+                <p class="text-muted small">Hesabınız yok mu? <a asp-action="Register" class="text-primary text-decoration-none fw-bold">Kayıt Ol</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+    .form-control:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 0.1);
+    }
+</style>

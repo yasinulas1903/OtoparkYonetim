@@ -1,0 +1,58 @@
+@model OtoparkYonetim.Models.Musteri
+
+@{
+    ViewData["Title"] = "Kullanıcı Düzenle";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-primary py-3">
+                    <h5 class="card-title text-white mb-0 fw-bold text-center">Kullanıcı Bilgilerini Güncelle</h5>
+                </div>
+                <div class="card-body p-5">
+                    <form asp-action="EditUser" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="UserIdx" />
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Ad" class="form-label small fw-bold">Ad</label>
+                                <input asp-for="Ad" class="form-control rounded-pill px-4" required />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Soyad" class="form-label small fw-bold">Soyad</label>
+                                <input asp-for="Soyad" class="form-control rounded-pill px-4" required />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Eposta" class="form-label small fw-bold">E-posta</label>
+                            <input asp-for="Eposta" class="form-control rounded-pill px-4" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Plaka" class="form-label small fw-bold">Plaka</label>
+                            <input asp-for="Plaka" class="form-control rounded-pill px-4" />
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="UserRole" class="form-label small fw-bold">Rol</label>
+                            <select asp-for="UserRole" class="form-select rounded-pill px-4">
+                                <option value="Customer">Customer</option>
+                                <option value="Owner">Owner</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm py-3">Değişiklikleri Kaydet</button>
+                            <a asp-action="Users" class="btn btn-link text-muted">Vazgeç</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,80 @@
+@model IEnumerable<OtoparkYonetim.Models.Otopark>
+
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+<div class="container-fluid py-4">
+    <header class="mb-4">
+        <h1>Otopark Yönetim <span class="badge bg-secondary">v2.0</span></h1>
+    </header>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white p-3 shadow-sm border-0">
+                <h5>Toplam Otopark</h5>
+                <h2 class="mb-0">@ViewBag.TotalOtopark</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white p-3 shadow-sm border-0">
+                <h5>Toplam Kapasite</h5>
+                <h2 class="mb-0">@ViewBag.TotalYer</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white p-3 shadow-sm border-0">
+                <h5>Aktif Rezervasyon</h5>
+                <h2 class="mb-0">Coming Soon</h2>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark p-3 shadow-sm border-0 d-flex justify-content-center">
+                <a asp-controller="Otopark" asp-action="Create" class="btn btn-dark">Yeni Otopark Ekle</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Mevcut Otoparklar</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th>Otopark Adı</th>
+                        <th>Sahibi</th>
+                        <th>İlçe / Mahalle</th>
+                        <th>Kapasite</th>
+                        <th>Fiyat</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model) {
+                    <tr>
+                        <td class="fw-bold">@item.OtoparkAd</td>
+                        <td>@item.Sahibi</td>
+                        <td>@item.Ilce / @item.Mahalle</td>
+                        <td><span class="badge rounded-pill bg-light text-dark border">@item.YerSayisi</span></td>
+                        <td class="fw-bold text-success">₺@item.Fiyat.ToString("N2")</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="#" class="btn btn-outline-info">Görüntüle</a>
+                                <a href="#" class="btn btn-outline-primary">Düzenle</a>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card { border-radius: 12px; transition: transform 0.2s; }
+    .card:hover { transform: translateY(-5px); }
+    .table thead th { font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; border-bottom-width: 0; }
+</style>

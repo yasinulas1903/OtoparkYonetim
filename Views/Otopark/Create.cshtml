@@ -1,0 +1,132 @@
+@model OtoparkYonetim.Models.Otopark
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Yeni Otopark Kaydı";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="row g-0">
+                    <div class="col-lg-6 p-5">
+                        <h2 class="fw-bold text-primary mb-4">Otoparkını Kaydet 🅿️</h2>
+                        <form asp-action="Create" method="post">
+                            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                            
+                            <div class="mb-3">
+                                <label asp-for="OtoparkAd" class="form-label fw-bold">Otopark Adı</label>
+                                <input asp-for="OtoparkAd" class="form-control rounded-pill px-4" placeholder="Merkez Otopark" required />
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">İlçe</label>
+                                    <select asp-for="Ilce" id="ilceList" class="form-select rounded-pill px-4" required>
+                                        <option value="">İlçe Seçin</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Mahalle</label>
+                                    <select asp-for="Mahalle" id="mahalleList" class="form-select rounded-pill px-4" required>
+                                        <option value="">Önce İlçe Seçin</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Adres" class="form-label fw-bold">Tam Adres</label>
+                                <textarea asp-for="Adres" id="adresText" class="form-control rounded-4 px-4" rows="3" placeholder="Sokak, No, Kat..." required></textarea>
+                            </div>
+
+                            <div class="row g-2 mb-4">
+                                <div class="col-6">
+                                    <label asp-for="YerSayisi" class="form-label fw-bold small">Kapasite</label>
+                                    <input asp-for="YerSayisi" class="form-control rounded-pill px-4 shadow-sm" type="number" min="1" required />
+                                </div>
+                                <div class="col-6">
+                                    <label asp-for="Fiyat" class="form-label fw-bold small">Saatlik Ücret (₺)</label>
+                                    <input asp-for="Fiyat" class="form-control rounded-pill px-4 shadow-sm" type="number" step="0.5" required />
+                                </div>
+                            </div>
+
+                            @* Hidden fields for coordinates *@
+                            <input type="hidden" asp-for="Latitude" id="latInput" />
+                            <input type="hidden" asp-for="Longitude" id="lngInput" />
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm py-3">Kayıt işlemini Tamamla</button>
+                                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-link text-muted">Vazgeç</a>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="col-lg-6 bg-light d-flex flex-column">
+                        <div class="p-4 bg-white border-bottom">
+                            <h6 class="fw-bold mb-1 text-secondary"><i class="bi bi-pin-map-fill me-2"></i>Konumu Harıtadan Seçin</h6>
+                            <p class="small text-muted mb-0">Otoparkın tam yerini işaretlemek için haritaya tıklayın.</p>
+                        </div>
+                        <div id="createMap" style="flex-grow: 1; min-height: 400px;"></div>
+                        <div id="locationBadge" class="p-3 bg-white text-center d-none animate__animated animate__fadeIn">
+                             <span class="badge bg-success rounded-pill px-3 py-2"><i class="bi bi-check2-circle me-1"></i> Konum İşaretlendi</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Map Initialization
+            var map = L.map('createMap').setView([41.0082, 28.9784], 11);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+            var marker;
+
+            map.on('click', function(e) {
+                var lat = e.latlng.lat.toFixed(6);
+                var lng = e.latlng.lng.toFixed(6);
+
+                if (marker) {
+                    marker.setLatLng(e.latlng);
+                } else {
+                    marker = L.marker(e.latlng).addTo(map);
+                    $('#locationBadge').removeClass('d-none');
+                }
+
+                $('#latInput').val(lat);
+                $('#lngInput').val(lng);
+                
+                // Reverse geocoding simulation or UI feedback
+                console.log("Selected Location:", lat, lng);
+            });
+
+            // Cascading Dropdowns
+            $.getJSON('/Mahalleler.json', function (data) {
+                const ilceSelect = $('#ilceList');
+                const mahalleSelect = $('#mahalleList');
+
+                Object.keys(data).sort().forEach(function (ilce) {
+                    ilceSelect.append(new Option(ilce, ilce));
+                });
+
+                ilceSelect.on('change', function () {
+                    const selectedIlce = $(this).val();
+                    mahalleSelect.empty().append(new Option("Mahalle Seçin", ""));
+                    if (data[selectedIlce]) {
+                        data[selectedIlce].sort().forEach(function (mahalle) {
+                            mahalleSelect.append(new Option(mahalle, mahalle));
+                        });
+                        
+                        // Move map to district if possible (optional)
+                    }
+                });
+            });
+        });
+    </script>
+}

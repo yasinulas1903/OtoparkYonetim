@@ -1,0 +1,54 @@
+﻿@{
+    ViewData["Title"] = "Hoş Geldiniz";
+}
+
+<div class="container py-5">
+    <div class="row align-items-center min-vh-75">
+        <div class="col-lg-6 mb-5 mb-lg-0 animate__animated animate__fadeInLeft">
+            <h1 class="display-3 fw-bold mb-4">Park Etmenin En Akıllı Yolu: <span class="text-primary">HedefOtopark</span></h1>
+            <p class="lead text-muted mb-5">Şehirdeki otoparkları anında bulun, yerinizi ayırtın ve güvenle park edin. Hem otopark sahipleri hem de sürücüler için en modern çözüm.</p>
+            
+            <div class="d-flex gap-3">
+                <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg rounded-pill px-5 shadow-lg fw-bold">Hemen Başla</a>
+                <a href="#ozellikler" class="btn btn-outline-secondary btn-lg rounded-pill px-5 fw-bold">Keşfet</a>
+            </div>
+        </div>
+        <div class="col-lg-6 text-center animate__animated animate__fadeInRight">
+            <div class="position-relative">
+                <div class="bg-primary bg-opacity-10 rounded-circle position-absolute top-50 start-50 translate-middle" style="width: 500px; height: 500px; z-index: -1;"></div>
+                <i class="bi bi-geo-fill text-primary" style="font-size: 15rem;"></i>
+            </div>
+        </div>
+    </div>
+
+    <div id="ozellikler" class="row g-4 py-5 mt-5">
+        <div class="col-md-4">
+            <div class="card h-100 p-4 border-0 shadow-sm rounded-4 text-center hvr-lift">
+                <i class="bi bi-search display-5 text-primary mb-3"></i>
+                <h4 class="fw-bold">Kolay Arama</h4>
+                <p class="text-muted">İstediğiniz ilçede ve mahallede boş otoparkları anında listeleyin.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 border-0 shadow-sm rounded-4 text-center hvr-lift">
+                <i class="bi bi-calendar-check display-5 text-success mb-3"></i>
+                <h4 class="fw-bold">Hızlı Rezervasyon</h4>
+                <p class="text-muted">Gideceğiniz saati seçin, yerinizi garanti altına alın.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 border-0 shadow-sm rounded-4 text-center hvr-lift">
+                <i class="bi bi-shield-lock display-5 text-warning mb-3"></i>
+                <h4 class="fw-bold">Güvenli Yönetim</h4>
+                <p class="text-muted">Otopark sahipleri için tüm kapasiteyi ve kazançları yönetmek artık çok kolay.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .min-vh-75 { min-height: 75vh; }
+    .hvr-lift { transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    .hvr-lift:hover { transform: translateY(-10px); }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>

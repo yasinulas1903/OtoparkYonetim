@@ -1,0 +1,81 @@
+@model IEnumerable<OtoparkYonetim.Models.Musteri>
+
+@{
+    ViewData["Title"] = "Kullanıcı Yönetimi";
+}
+
+<div class="container-fluid py-4">
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white py-4 px-4 d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-people me-2"></i>Kullanıcı Listesi</h5>
+            <span class="badge bg-primary rounded-pill">@Model.Count() Kullanıcı</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="px-4">Ad Soyad</th>
+                            <th>E-posta</th>
+                            <th>Rol</th>
+                            <th>Kayıt Tarihi</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td class="px-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 35px; height: 35px;">
+                                            @user.Ad[0]
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">@user.Ad @user.Soyad</div>
+                                            <div class="small text-muted text-uppercase">@user.Plaka</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@user.Eposta</td>
+                                <td>
+                                    @if(user.UserRole == "Owner")
+                                    {
+                                        <span class="badge bg-success rounded-pill px-3">
+                                            <i class="bi bi-building me-1"></i> Otopark Sahibi
+                                        </span>
+                                    }
+                                    else if(user.UserRole == "Admin")
+                                    {
+                                        <span class="badge bg-danger rounded-pill px-3">
+                                            <i class="bi bi-shield-lock me-1"></i> Yönetici
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info text-dark rounded-pill px-3">
+                                            <i class="bi bi-person me-1"></i> Müşteri
+                                        </span>
+                                    }
+                                </td>
+                                <td class="small text-muted">@user.UserIdx</td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a asp-controller="Admin" asp-action="EditUser" asp-route-id="@user.UserIdx" class="btn btn-sm btn-primary rounded-pill px-3">
+                                            <i class="bi bi-pencil"></i> Düzenle
+                                        </a>
+                                        <form asp-controller="Admin" asp-action="DeleteUser" asp-route-id="@user.UserIdx" method="post" onsubmit="return confirm('Kullanıcıyı devre dışı bırakmak istediğinize emin misiniz?');" style="display:inline;">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                                <i class="bi bi-trash"></i> Sil
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

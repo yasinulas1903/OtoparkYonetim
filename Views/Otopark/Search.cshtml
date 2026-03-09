@@ -1,0 +1,175 @@
+@model IEnumerable<OtoparkYonetim.Models.Otopark>
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Otopark Ara";
+}
+
+<div class="container-fluid py-4 h-100">
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0" style="border-radius: 20px; background: rgba(255, 255, 255, 0.9);">
+                <div class="card-body p-4">
+                    <form method="get" asp-action="Search" class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-uppercase text-muted">İlçe</label>
+                            <select name="ilce" id="ilceList" class="form-select rounded-pill border-0 bg-light">
+                                <option value="">İlçe Seçin</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Mahalle</label>
+                            <select name="mahalle" id="mahalleList" class="form-select rounded-pill border-0 bg-light">
+                                <option value="">Önce İlçe Seçin</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold shadow-sm">
+                                <i class="bi bi-search me-2"></i>Otopark Ara
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- List View -->
+        <div class="col-lg-5 order-2 order-lg-1">
+            <div id="otoparkList" class="row row-cols-1 g-3 overflow-auto" style="max-height: 70vh;">
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <div class="col">
+                            <div class="card h-100 border-0 shadow-sm otopark-card hvr-lift" 
+                                 data-lat="@item.Latitude" data-lng="@item.Longitude" data-id="@item.OtoparkId">
+                                <div class="card-body p-4">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="card-title fw-bold text-dark mb-0">@item.OtoparkAd</h5>
+                                        <span class="badge bg-primary rounded-pill px-3">₺@item.Fiyat/sa</span>
+                                    </div>
+                                    <p class="text-muted small mb-1"><i class="bi bi-geo-alt-fill text-primary"></i> @item.Ilce, @item.Mahalle</p>
+                                    <p class="text-muted extra-small mb-3">@item.Adres</p>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="small text-muted"><i class="bi bi-p-circle me-1"></i>Kapasite: @item.YerSayisi</span>
+                                        <a asp-controller="Reservation" asp-action="Create" asp-route-otoparkId="@item.OtoparkId" class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold">Seç</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12 text-center py-5">
+                        <div class="bg-white p-5 rounded-4 shadow-sm border">
+                            <i class="bi bi-search display-1 text-light mb-4"></i>
+                            <h5 class="text-muted">Aradığınız kriterlere uygun otopark bulunamadı.</h5>
+                            <p class="small text-muted">Farklı bir mahalle veya ilçe deneyin.</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Map View -->
+        <div class="col-lg-7 order-1 order-lg-2">
+            <div id="map" class="shadow-sm border-0" style="height: 70vh; border-radius: 25px; z-index: 1;"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        $(document).ready(function () {
+            // Map Initialization
+            var map = L.map('map').setView([41.0082, 28.9784], 11); // Initial center - Istanbul
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+
+            var markers = [];
+
+            // Add Markers
+            @if (Model != null) {
+                foreach (var item in Model) {
+                    if (!string.IsNullOrEmpty(item.Latitude) && !string.IsNullOrEmpty(item.Longitude)) {
+                        <text>
+                        var m = L.marker([@item.Latitude, @item.Longitude]).addTo(map)
+                            .bindPopup(`
+                                <div class="p-2">
+                                    <h6 class="fw-bold mb-1">@item.OtoparkAd</h6>
+                                    <p class="small text-muted mb-2"><i class="bi bi-geo-alt-fill"></i> @item.Ilce, @item.Mahalle<br>@item.Adres</p>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="badge bg-success">₺@item.Fiyat/sa</span>
+                                        <span class="small">Kap: @item.YerSayisi</span>
+                                    </div>
+                                    <a href="/Reservation/Create?otoparkId=@item.OtoparkId" class="btn btn-primary btn-sm text-white w-100 rounded-pill">Burayı Seç</a>
+                                </div>
+                            `);
+                        markers.push(m);
+                        </text>
+                    }
+                }
+            }
+
+            // Adjust map to fit markers
+            if (markers.length > 0) {
+                var group = new L.featureGroup(markers);
+                map.fitBounds(group.getBounds().pad(0.1));
+            }
+
+            // List Interactivity
+            $('.otopark-card').on('click', function() {
+                var lat = $(this).data('lat');
+                var lng = $(this).data('lng');
+                if (lat && lng) {
+                    map.setView([lat, lng], 15);
+                }
+            });
+
+            // Cascading Dropdowns
+            const currentIlce = '@ViewBag.CurrentIlce';
+            const currentMahalle = '@ViewBag.CurrentMahalle';
+
+            $.getJSON('/Mahalleler.json', function (data) {
+                const ilceSelect = $('#ilceList');
+                const mahalleSelect = $('#mahalleList');
+
+                Object.keys(data).sort().forEach(function (ilce) {
+                    ilceSelect.append(new Option(ilce, ilce, ilce === currentIlce, ilce === currentIlce));
+                });
+
+                function loadMahalles(ilce) {
+                    mahalleSelect.empty().append(new Option("Mahalle Seçin", ""));
+                    if (data[ilce]) {
+                        data[ilce].sort().forEach(function (mahalle) {
+                            mahalleSelect.append(new Option(mahalle, mahalle, mahalle === currentMahalle, mahalle === currentMahalle));
+                        });
+                    }
+                }
+
+                if (currentIlce) loadMahalles(currentIlce);
+
+                ilceSelect.on('change', function () {
+                    loadMahalles($(this).val());
+                });
+            });
+        });
+    </script>
+}
+
+<style>
+    .hvr-lift { transition: transform 0.3s; cursor: pointer; }
+    .hvr-lift:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; border: 1px solid var(--primary-color) !important; }
+    .otopark-card.active { border: 2px solid var(--primary-color); }
+    #otoparkList::-webkit-scrollbar { width: 5px; }
+    #otoparkList::-webkit-scrollbar-thumb { background: #ddd; border-radius: 10px; }
+    .extra-small { font-size: 0.75rem; line-height: 1.2; }
+</style>

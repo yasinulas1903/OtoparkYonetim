@@ -1,0 +1,94 @@
+@model OtoparkYonetim.Controllers.ReservationRequest
+
+@{
+    Layout = "_Layout";
+    var otopark = (OtoparkYonetim.Models.Otopark)ViewBag.Otopark;
+    ViewData["Title"] = "Rezervasyon Yap";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0" style="border-radius: 20px;">
+                <div class="card-body p-5">
+                    <h3 class="fw-bold text-center text-primary mb-1">@otopark.OtoparkAd</h3>
+                    <p class="text-center text-muted small mb-4 px-4">@otopark.Adres</p>
+                    @if (ViewBag.IsFull)
+                    {
+                        <div class="alert alert-danger rounded-4 text-center mb-4 shadow-sm">
+                            <i class="bi bi-exclamation-octagon-fill display-6 d-block mb-2"></i>
+                            <h5 class="fw-bold">Bu Otopark Şu An Dolu!</h5>
+                            <p class="small mb-0">Şu anda boş yer bulunmamaktadır. Lütfen daha sonra tekrar deneyin veya başka bir otopark seçin.</p>
+                            <a asp-controller="Otopark" asp-action="Search" class="btn btn-outline-danger btn-sm rounded-pill mt-3 px-4">Diğer Otoparklara Bak</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-center text-muted mb-4 small">
+                            Kalan Boş Yer: <span class="badge bg-success">@ViewBag.Remaining Yer</span>
+                        </p>
+                    }
+
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="OtoparkId" value="@otopark.OtoparkId" />
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small">Araç Seçimi</label>
+                            @{
+                                var vehicles = (List<OtoparkYonetim.Models.MusteriArac>)ViewBag.Vehicles;
+                            }
+                            
+                            @if (vehicles != null && vehicles.Count > 1)
+                            {
+                                <select name="Plaka" class="form-select rounded-pill px-4" required>
+                                    @foreach (var v in vehicles)
+                                    {
+                                        <option value="@v.Plaka">@v.Plaka</option>
+                                    }
+                                </select>
+                                <p class="small text-muted mt-2 mb-0 ms-2">Rezervasyon yapılacak aracı seçiniz.</p>
+                            }
+                            else if (vehicles != null && vehicles.Count == 1)
+                            {
+                                <input type="text" name="Plaka" class="form-control rounded-pill px-4 bg-light" value="@vehicles[0].Plaka" readonly />
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning rounded-4 small py-2">
+                                    <i class="bi bi-info-circle me-1"></i> Paneline giderek bir araç eklemelisiniz.
+                                </div>
+                                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-sm btn-link text-decoration-none">Araç Ekle >></a>
+                            }
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">Giriş Tarihi</label>
+                                <input type="date" name="BasTarih" class="form-control rounded-pill px-4" required value="@DateTime.Now.ToString("yyyy-MM-dd")" @(ViewBag.IsFull ? "disabled" : "") />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">Giriş Saati</label>
+                                <input type="time" name="BasSaat" class="form-control rounded-pill px-4" required value="@DateTime.Now.ToString("HH:mm")" @(ViewBag.IsFull ? "disabled" : "") />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">Çıkış Tarihi</label>
+                                <input type="date" name="BitTarih" class="form-control rounded-pill px-4" required value="@DateTime.Now.ToString("yyyy-MM-dd")" @(ViewBag.IsFull ? "disabled" : "") />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small">Çıkış Saati</label>
+                                <input type="time" name="BitSaat" class="form-control rounded-pill px-4" required value="@DateTime.Now.AddHours(2).ToString("HH:mm")" @(ViewBag.IsFull ? "disabled" : "") />
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill py-3 fw-bold mt-4 shadow" @(ViewBag.IsFull || (vehicles == null || vehicles.Count == 0) ? "disabled" : "")>
+                            @if (ViewBag.IsFull) { <text>Yer Bulunmuyor</text> }
+                            else if (vehicles == null || vehicles.Count == 0) { <text>Araç Tanımlı Değil</text> }
+                            else { <text>Rezervasyonu Onayla</text> }
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,219 @@
+@model IEnumerable<OtoparkYonetim.Models.Otopark>
+
+@{
+    ViewData["Title"] = "Otopark Sahibi Paneli";
+    var reservations = (List<OtoparkYonetim.Models.Reservation>)ViewBag.Reservations;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="fw-bold mb-0">Hoş Geldiniz, <span class="text-primary">@User.Identity?.Name</span></h1>
+            <p class="text-muted">Otoparklarınızın durumunu buradan yönetebilirsiniz.</p>
+        </div>
+
+        @if (ViewBag.ExpiredAlerts != null && ((List<string>)ViewBag.ExpiredAlerts).Any())
+        {
+            <div class="alert alert-warning border-0 shadow-sm rounded-4 mb-4 animate__animated animate__shakeX">
+                <h6 class="fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i> Süresi Dolan Rezervasyonlar</h6>
+                <ul class="mb-0 small">
+                    @foreach (var alert in (List<string>)ViewBag.ExpiredAlerts)
+                    {
+                        <li>@alert</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <a asp-controller="Otopark" asp-action="Create" class="btn btn-primary px-4 py-2 shadow-sm d-flex align-items-center">
+            <i class="bi bi-plus-circle me-2"></i> Yeni Otopark Ekle
+        </a>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card p-4 h-100" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <h5 class="opacity-75 small fw-bold text-uppercase mb-3">Otopark Sayısı</h5>
+                <div class="d-flex align-items-end">
+                    <h2 class="display-5 fw-bold mb-0">@ViewBag.TotalOtopark</h2>
+                    <span class="ms-2 mb-2">Adet</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 h-100" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white;">
+                <h5 class="opacity-75 small fw-bold text-uppercase mb-3">Toplam Kapasite</h5>
+                <div class="d-flex align-items-end">
+                    <h2 class="display-5 fw-bold mb-0">@ViewBag.TotalYer</h2>
+                    <span class="ms-2 mb-2">Araç</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 h-100" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                <h5 class="opacity-75 small fw-bold text-uppercase mb-3">Aktif Rezervasyon</h5>
+                <div class="d-flex align-items-end">
+                    <h2 class="display-5 fw-bold mb-0">@(reservations?.Count(r => r.Silindi == "0") ?? 0)</h2>
+                    <span class="ms-2 mb-2">Araç</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-7 mb-4">
+            <div class="card h-100">
+                <div class="card-header border-0 bg-white py-4 px-4 d-flex justify-content-between">
+                    <h5 class="mb-0 fw-bold">Otoparklarım</h5>
+                </div>
+                <div class="table-responsive px-4 pb-4">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ad</th>
+                                <th>Konum</th>
+                                <th>Kapasite</th>
+                                <th>Ücret</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model) {
+                                <tr>
+                                    <td class="fw-bold">@item.OtoparkAd</td>
+                                    <td class="small">@item.Ilce / @item.Mahalle</td>
+                                    <td>
+                                        @{
+                                            var used = reservations?.Count(r => r.OtoparkId == item.OtoparkId && r.Silindi == "0") ?? 0;
+                                            var percent = (double)used / item.YerSayisi * 100;
+                                        }
+                                        <div class="d-flex align-items-center">
+                                            <span class="me-2 small">@used/@item.YerSayisi</span>
+                                            <div class="progress flex-grow-1" style="height: 6px; border-radius: 10px;">
+                                                <div class="progress-bar @(percent > 80 ? "bg-danger" : "bg-success")" style="width: @percent%"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-primary fw-bold">₺@item.Fiyat</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-5 mb-4">
+            <div class="card h-100">
+                <div class="card-header border-0 bg-white py-4 px-4">
+                    <h5 class="mb-0 fw-bold">Son Hareketler</h5>
+                </div>
+                <div class="card-body p-0 px-4 pb-4">
+                    <!-- QR Simulation -->
+                    <div class="bg-light p-3 rounded-4 mb-3 border-0">
+                        <h6 class="fw-bold small mb-2"><i class="bi bi-qr-code-scan me-2"></i>QR Kod Tarama Simülasyonu</h6>
+                        <form asp-controller="Reservation" asp-action="CheckIn" method="post" class="d-flex gap-2">
+                             @Html.AntiForgeryToken()
+                            <input type="number" name="id" class="form-control form-control-sm rounded-pill border-0 px-3" placeholder="Rezervasyon No giriniz..." required>
+                            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">Onayla</button>
+                        </form>
+                    </div>
+
+                    <div class="list-group list-group-flush border-0">
+                        @if (reservations != null && reservations.Any()) {
+                            @foreach (var res in reservations.Take(5)) {
+                                <div class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center border-0 border-bottom">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <span class="fw-bold">@res.Plaka</span>
+                                            <span class="badge bg-light text-muted border rounded-pill">#@res.Id</span>
+                                        </div>
+                                        <div class="small text-muted">@res.BasTarih • @res.BasSaat - @res.BitSaat</div>
+                                        @if (res.IsCheckedIn) {
+                                            <div class="small text-success mt-1">
+                                                <i class="bi bi-check-circle-fill me-1"></i> Arac Giriş Yaptı (@res.CheckInTime?.ToString("HH:mm"))
+                                            </div>
+                                        }
+                                        @if (res.Silindi == "1") {
+                                            <div class="small text-danger mt-1">
+                                                <i class="bi bi-x-circle me-1"></i>
+                                                <b>@res.CancelledBy</b> İptal Etti: @res.CancelReason
+                                            </div>
+                                        }
+                                        @if (res.Silindi == "3") {
+                                            <div class="small text-warning mt-1">
+                                                <i class="bi bi-clock-history me-1"></i> Süresi Doldu (Giriş Yapılmadı)
+                                            </div>
+                                        }
+                                        @if (res.Silindi == "4") {
+                                            <div class="small text-info mt-1">
+                                                <i class="bi bi-check2-all me-1"></i> İşlem Tamamlandı (Çıkış: @res.CheckOutTime?.ToString("HH:mm"))
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="ms-3 text-end">
+                                        @if (res.Silindi == "0") {
+                                            @if (!res.IsCheckedIn) {
+                                                <form asp-controller="Reservation" asp-action="CheckIn" method="post" class="mb-1">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@res.Id" />
+                                                    <button type="submit" class="btn btn-success btn-sm rounded-pill px-3 w-100">Gelişi Onayla</button>
+                                                </form>
+                                            } else if (!res.IsCheckedOut) {
+                                                <form asp-controller="Reservation" asp-action="CheckOut" method="post" class="mb-1">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@res.Id" />
+                                                    <button type="submit" class="btn btn-info btn-sm text-white rounded-pill px-3 w-100">Çıkış Onayla</button>
+                                                </form>
+                                            }
+                                            <button class="btn btn-outline-danger btn-sm rounded-pill px-3 w-100" onclick="cancelModal(@res.Id)">İptal Et</button>
+                                        } else if (res.Silindi == "3") {
+                                            <span class="badge bg-warning text-dark rounded-pill px-3">Süresi Geçti</span>
+                                        } else if (res.Silindi == "4") {
+                                            <span class="badge bg-info text-white rounded-pill px-3">Tamamlandı</span>
+                                        } else {
+                                            <span class="badge bg-danger rounded-pill px-3">İptal Edildi</span>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        } else {
+                            <p class="text-muted text-center py-4">Henüz bir rezervasyon yok.</p>
+                        }
+                    </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <form asp-controller="Reservation" asp-action="Cancel" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="cancelId" />
+                <div class="modal-header border-0 pt-4 px-4">
+                    <h5 class="modal-title fw-bold">Rezervasyonu İptal Et</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body px-4">
+                    <p class="text-muted">Bu rezervasyonu iptal etmek istediğinize emin misiniz? Lütfen bir sebep belirtin.</p>
+                    <textarea name="reason" class="form-control rounded-4" rows="3" placeholder="Örn: Otopark tadilat nedeniyle kapalı." required></textarea>
+                </div>
+                <div class="modal-footer border-0 pb-4 px-4">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-danger rounded-pill px-4">İptal Et</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function cancelModal(id) {
+            $('#cancelId').val(id);
+            new bootstrap.Modal('#cancelModal').show();
+        }
+    </script>
+}
